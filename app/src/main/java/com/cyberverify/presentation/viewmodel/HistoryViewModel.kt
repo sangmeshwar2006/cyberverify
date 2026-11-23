@@ -1,6 +1,7 @@
 package com.cyberverify.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cyberverify.data.repository.ScanRepository
 import com.cyberverify.domain.model.MediaType
@@ -93,3 +94,16 @@ class HistoryViewModel(
         return repository.getScanReportById(id)
     }
 }
+
+class HistoryViewModelFactory(
+    private val repository: ScanRepository
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(HistoryViewModel::class.java)) {
+            return HistoryViewModel(repository) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
+

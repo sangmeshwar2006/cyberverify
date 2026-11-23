@@ -6,6 +6,8 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.cyberverify.data.repository.ScanRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,10 +24,24 @@ data class UserProfile(
     val isLoading: Boolean = false
 )
 
-class AuthViewModel : ViewModel {
+class AuthViewModel @JvmOverloads constructor(
+    val scanRepository: ScanRepository? = null,
+    val application: Application? = null,
+    auth: FirebaseAuth? = null
+) : ViewModel() {
 
-    private val auth: FirebaseAuth?
-    private val sharedPreferences: SharedPreferences?
+    private val auth: FirebaseAuth? = auth ?: try {
+        FirebaseAuth.getInstance()
+    } catch (e: Exception) {
+        logWarning("AuthViewModel", "FirebaseAuth init error: ${e.message}")
+        null
+    }
+
+    private val sharedPreferences: SharedPreferences? = try {
+        application?.getSharedPreferences("cyberverify_auth_prefs", Context.MODE_PRIVATE)
+    } catch (e: Exception) {
+        null
+    }
 
     private val _userProfile = MutableStateFlow(UserProfile())
     val userProfile: StateFlow<UserProfile> = _userProfile.asStateFlow()
@@ -38,31 +54,12 @@ class AuthViewModel : ViewModel {
         }
     }
 
-    constructor(application: Application, auth: FirebaseAuth? = null) : super() {
-        this.auth = auth ?: try {
-            FirebaseAuth.getInstance()
-        } catch (e: Exception) {
-            logWarning("AuthViewModel", "FirebaseAuth init error: ${e.message}")
-            null
-        }
-        this.sharedPreferences = try {
-            application.getSharedPreferences("cyberverify_auth_prefs", Context.MODE_PRIVATE)
-        } catch (e: Exception) {
-            null
-        }
+    init {
         checkCurrentUser()
     }
 
-    constructor(auth: FirebaseAuth? = null) : super() {
-        this.auth = auth ?: try {
-            FirebaseAuth.getInstance()
-        } catch (e: Exception) {
-            logWarning("AuthViewModel", "FirebaseAuth init error: ${e.message}")
-            null
-        }
-        this.sharedPreferences = null
-        checkCurrentUser()
-    }
+    constructor(application: Application, auth: FirebaseAuth? = null) : this(null, application, auth)
+    constructor(auth: FirebaseAuth? = null) : this(null, null, auth)
 
     fun checkCurrentUser() {
         val currentUser = try {
@@ -264,3 +261,18 @@ class AuthViewModel : ViewModel {
         _userProfile.value = _userProfile.value.copy(errorMessage = null)
     }
 }
+
+class AuthViewModelFactory @JvmOverloads constructor(
+    private val scanRepository: ScanRepository? = null,
+    private val application: Application? = null,
+    private val auth: FirebaseAuth? = null
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
+            return AuthViewModel(scanRepository, application, auth) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
+

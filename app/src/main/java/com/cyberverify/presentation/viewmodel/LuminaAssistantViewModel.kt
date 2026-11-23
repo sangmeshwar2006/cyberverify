@@ -1,6 +1,7 @@
 package com.cyberverify.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cyberverify.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
@@ -293,3 +294,14 @@ class LuminaAssistantViewModel : ViewModel() {
         }
     }
 }
+
+class LuminaAssistantViewModelFactory : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(LuminaAssistantViewModel::class.java)) {
+            return LuminaAssistantViewModel() as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
+

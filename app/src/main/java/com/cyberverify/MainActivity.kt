@@ -8,15 +8,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.cyberverify.data.local.AppDatabase
 import com.cyberverify.data.repository.FirestoreRepository
 import com.cyberverify.data.repository.ScanRepository
 import com.cyberverify.presentation.viewmodel.AuthViewModel
+import com.cyberverify.presentation.viewmodel.AuthViewModelFactory
 import com.cyberverify.presentation.viewmodel.HistoryViewModel
+import com.cyberverify.presentation.viewmodel.HistoryViewModelFactory
 import com.cyberverify.presentation.viewmodel.HomeViewModel
+import com.cyberverify.presentation.viewmodel.HomeViewModelFactory
 import com.cyberverify.presentation.viewmodel.ScanViewModel
+import com.cyberverify.presentation.viewmodel.ScanViewModelFactory
 import com.cyberverify.ui.navigation.MainAppNavigation
 import com.cyberverify.ui.theme.CyberVerifyTheme
 import com.google.firebase.FirebaseApp
@@ -26,33 +29,20 @@ class MainActivity : ComponentActivity() {
     private lateinit var database: AppDatabase
     private lateinit var repository: ScanRepository
 
-    private val authViewModel by viewModels<AuthViewModel>()
+    private val authViewModel by viewModels<AuthViewModel> {
+        AuthViewModelFactory(repository, application)
+    }
 
     private val homeViewModel by viewModels<HomeViewModel> {
-        object : ViewModelProvider.Factory {
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                @Suppress("UNCHECKED_CAST")
-                return HomeViewModel(repository) as T
-            }
-        }
+        HomeViewModelFactory(repository)
     }
 
     private val scanViewModel by viewModels<ScanViewModel> {
-        object : ViewModelProvider.Factory {
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                @Suppress("UNCHECKED_CAST")
-                return ScanViewModel(repository) as T
-            }
-        }
+        ScanViewModelFactory(repository)
     }
 
     private val historyViewModel by viewModels<HistoryViewModel> {
-        object : ViewModelProvider.Factory {
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                @Suppress("UNCHECKED_CAST")
-                return HistoryViewModel(repository) as T
-            }
-        }
+        HistoryViewModelFactory(repository)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

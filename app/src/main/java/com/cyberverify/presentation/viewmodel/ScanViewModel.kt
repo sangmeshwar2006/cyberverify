@@ -3,6 +3,7 @@ package com.cyberverify.presentation.viewmodel
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cyberverify.data.repository.ScanRepository
 import com.cyberverify.domain.model.MediaMetadata
@@ -25,7 +26,7 @@ sealed interface ScanAnalysisState {
     data class Error(val message: String) : ScanAnalysisState
 }
 
-class ScanViewModel(
+class ScanViewModel @JvmOverloads constructor(
     private val repository: ScanRepository,
     audioPlaybackManagerParam: AudioPlaybackManager? = null
 ) : ViewModel() {
@@ -169,3 +170,17 @@ class ScanViewModel(
         super.onCleared()
     }
 }
+
+class ScanViewModelFactory @JvmOverloads constructor(
+    private val repository: ScanRepository,
+    private val audioPlaybackManager: AudioPlaybackManager? = null
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ScanViewModel::class.java)) {
+            return ScanViewModel(repository, audioPlaybackManager) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
+

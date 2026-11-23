@@ -1,6 +1,7 @@
 package com.cyberverify.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cyberverify.data.repository.ScanRepository
 import com.cyberverify.domain.model.RiskLevel
@@ -45,3 +46,16 @@ class HomeViewModel(
         }
     }
 }
+
+class HomeViewModelFactory(
+    private val repository: ScanRepository
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
+            return HomeViewModel(repository) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
+
