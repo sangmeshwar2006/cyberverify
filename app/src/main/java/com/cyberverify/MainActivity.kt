@@ -3,6 +3,7 @@ package com.cyberverify
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +19,7 @@ import com.cyberverify.presentation.viewmodel.HomeViewModel
 import com.cyberverify.presentation.viewmodel.ScanViewModel
 import com.cyberverify.ui.navigation.MainAppNavigation
 import com.cyberverify.ui.theme.CyberVerifyTheme
+import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
 
@@ -57,8 +59,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        try {
+            if (FirebaseApp.getApps(this).isEmpty()) {
+                FirebaseApp.initializeApp(this)
+            }
+        } catch (e: Exception) {
+            Log.w("MainActivity", "FirebaseApp initialization skipped or failed: ${e.message}")
+        }
+
         database = AppDatabase.getInstance(applicationContext)
-        repository = ScanRepository(database.scanDao(), null, FirestoreRepository())
+        val firestoreRepo = try {
+            FirestoreRepository()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "FirestoreRepository init failed: ${e.message}")
+            null
+        }
+        repository = ScanRepository(database.scanDao(), null, firestoreRepo)
 
         requestPermissions()
 

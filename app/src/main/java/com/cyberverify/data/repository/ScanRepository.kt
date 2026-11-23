@@ -1,5 +1,6 @@
 package com.cyberverify.data.repository
 
+import android.util.Log
 import com.cyberverify.data.demo.DemoAnalysisProvider
 import com.cyberverify.data.local.AppConverters.toDomainModel
 import com.cyberverify.data.local.AppConverters.toEntity
@@ -21,6 +22,15 @@ class ScanRepository(
     private val firestoreRepository: FirestoreRepository? = null
 ) {
     private val scope = CoroutineScope(Dispatchers.IO)
+
+    private fun getAuthInstance(): FirebaseAuth? {
+        return try {
+            FirebaseAuth.getInstance()
+        } catch (e: Exception) {
+            Log.w("ScanRepository", "FirebaseAuth init error: ${e.message}")
+            null
+        }
+    }
 
     fun getScanHistory(): Flow<List<ScanReport>> {
         return scanDao.getAllScans().map { list ->
@@ -98,7 +108,7 @@ class ScanRepository(
     suspend fun deleteScan(id: String) {
         scanDao.deleteScanById(id)
         runCatching {
-            val currentUser = FirebaseAuth.getInstance().currentUser
+            val currentUser = getAuthInstance()?.currentUser
             if (currentUser != null && firestoreRepository != null) {
                 scope.launch {
                     firestoreRepository.deleteScanReport(currentUser.uid, id)
@@ -110,7 +120,7 @@ class ScanRepository(
     suspend fun clearHistory() {
         scanDao.clearAllScans()
         runCatching {
-            val currentUser = FirebaseAuth.getInstance().currentUser
+            val currentUser = getAuthInstance()?.currentUser
             if (currentUser != null && firestoreRepository != null) {
                 scope.launch {
                     firestoreRepository.clearHistory(currentUser.uid)
@@ -121,7 +131,7 @@ class ScanRepository(
 
     private fun syncToFirestore(report: ScanReport) {
         runCatching {
-            val currentUser = FirebaseAuth.getInstance().currentUser
+            val currentUser = getAuthInstance()?.currentUser
             if (currentUser != null && firestoreRepository != null) {
                 scope.launch {
                     firestoreRepository.saveScanReport(currentUser.uid, report)

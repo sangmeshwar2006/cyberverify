@@ -1,6 +1,7 @@
 package com.cyberverify.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -16,13 +17,18 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "cyberverify_db"
-                ).fallbackToDestructiveMigration(true).build()
-                INSTANCE = instance
-                instance
+                try {
+                    val instance = Room.databaseBuilder(
+                        context.applicationContext,
+                        AppDatabase::class.java,
+                        "cyberverify_db"
+                    ).fallbackToDestructiveMigration(true).build()
+                    INSTANCE = instance
+                    instance
+                } catch (e: Exception) {
+                    Log.e("AppDatabase", "Failed to build Room database: ${e.message}", e)
+                    throw e
+                }
             }
         }
     }

@@ -8,11 +8,16 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 class FirestoreRepository(
-    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    private val firestore: FirebaseFirestore? = try {
+        FirebaseFirestore.getInstance()
+    } catch (e: Exception) {
+        Log.w("FirestoreRepository", "FirebaseFirestore init failed: ${e.message}")
+        null
+    }
 ) {
 
     suspend fun saveScanReport(userId: String, report: ScanReport) = withContext(Dispatchers.IO) {
-        if (userId.isBlank()) return@withContext
+        if (userId.isBlank() || firestore == null) return@withContext
         runCatching {
             firestore.collection("users")
                 .document(userId)
@@ -26,7 +31,7 @@ class FirestoreRepository(
     }
 
     suspend fun deleteScanReport(userId: String, scanId: String) = withContext(Dispatchers.IO) {
-        if (userId.isBlank()) return@withContext
+        if (userId.isBlank() || firestore == null) return@withContext
         runCatching {
             firestore.collection("users")
                 .document(userId)
@@ -40,7 +45,7 @@ class FirestoreRepository(
     }
 
     suspend fun clearHistory(userId: String) = withContext(Dispatchers.IO) {
-        if (userId.isBlank()) return@withContext
+        if (userId.isBlank() || firestore == null) return@withContext
         runCatching {
             val snapshot = firestore.collection("users")
                 .document(userId)
@@ -56,7 +61,7 @@ class FirestoreRepository(
     }
 
     suspend fun fetchScans(userId: String): List<ScanReport> = withContext(Dispatchers.IO) {
-        if (userId.isBlank()) return@withContext emptyList()
+        if (userId.isBlank() || firestore == null) return@withContext emptyList()
         runCatching {
             val snapshot = firestore.collection("users")
                 .document(userId)
