@@ -11,10 +11,12 @@ import com.cyberverify.domain.model.ScanReport
 import com.cyberverify.util.AudioPlaybackManager
 import com.cyberverify.util.AudioPlayerState
 import com.cyberverify.util.FileMetadataExtractor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface ScanAnalysisState {
     object Idle : ScanAnalysisState
@@ -57,15 +59,19 @@ class ScanViewModel(
     }
 
     fun selectMedia(context: Context, uri: Uri) {
-        val metadata = FileMetadataExtractor.extractMetadata(context, uri)
-        if (metadata == null) {
-            _analysisState.value = ScanAnalysisState.Error(
-                "Unsupported file format. Please select JPEG, PNG, WEBP image or WAV, MP3, M4A audio."
-            )
-            return
-        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val metadata = FileMetadataExtractor.extractMetadata(context, uri)
+            withContext(Dispatchers.Main) {
+                if (metadata == null) {
+                    _analysisState.value = ScanAnalysisState.Error(
+                        "Unsupported file format. Please select JPEG, PNG, WEBP image or WAV, MP3, M4A audio."
+                    )
+                    return@withContext
+                }
 
-        selectMediaWithMetadata(context, metadata)
+                selectMediaWithMetadata(context, metadata)
+            }
+        }
     }
 
     fun selectMediaWithMetadata(context: Context?, metadata: MediaMetadata) {

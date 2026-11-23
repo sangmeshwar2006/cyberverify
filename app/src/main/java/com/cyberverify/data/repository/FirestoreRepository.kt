@@ -3,14 +3,16 @@ package com.cyberverify.data.repository
 import android.util.Log
 import com.cyberverify.domain.model.ScanReport
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 class FirestoreRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
 
-    suspend fun saveScanReport(userId: String, report: ScanReport) {
-        if (userId.isBlank()) return
+    suspend fun saveScanReport(userId: String, report: ScanReport) = withContext(Dispatchers.IO) {
+        if (userId.isBlank()) return@withContext
         runCatching {
             firestore.collection("users")
                 .document(userId)
@@ -23,8 +25,8 @@ class FirestoreRepository(
         }
     }
 
-    suspend fun deleteScanReport(userId: String, scanId: String) {
-        if (userId.isBlank()) return
+    suspend fun deleteScanReport(userId: String, scanId: String) = withContext(Dispatchers.IO) {
+        if (userId.isBlank()) return@withContext
         runCatching {
             firestore.collection("users")
                 .document(userId)
@@ -37,8 +39,8 @@ class FirestoreRepository(
         }
     }
 
-    suspend fun clearHistory(userId: String) {
-        if (userId.isBlank()) return
+    suspend fun clearHistory(userId: String) = withContext(Dispatchers.IO) {
+        if (userId.isBlank()) return@withContext
         runCatching {
             val snapshot = firestore.collection("users")
                 .document(userId)
@@ -53,9 +55,9 @@ class FirestoreRepository(
         }
     }
 
-    suspend fun fetchScans(userId: String): List<ScanReport> {
-        if (userId.isBlank()) return emptyList()
-        return runCatching {
+    suspend fun fetchScans(userId: String): List<ScanReport> = withContext(Dispatchers.IO) {
+        if (userId.isBlank()) return@withContext emptyList()
+        runCatching {
             val snapshot = firestore.collection("users")
                 .document(userId)
                 .collection("scans")
