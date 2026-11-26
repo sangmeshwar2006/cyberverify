@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.lifecycle.ViewModelProvider
 import com.cyberverify.data.local.AppDatabase
 import com.cyberverify.data.repository.FirestoreRepository
 import com.cyberverify.data.repository.ScanRepository
@@ -23,11 +22,25 @@ import com.cyberverify.presentation.viewmodel.ScanViewModelFactory
 import com.cyberverify.ui.navigation.MainAppNavigation
 import com.cyberverify.ui.theme.CyberVerifyTheme
 import com.google.firebase.FirebaseApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var database: AppDatabase
-    private lateinit var repository: ScanRepository
+    private val database by lazy {
+        AppDatabase.getInstance(applicationContext)
+    }
+
+    private val repository by lazy {
+        val firestoreRepo = try {
+            FirestoreRepository()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "FirestoreRepository init failed: ${e.message}")
+            null
+        }
+        ScanRepository(database.scanDao(), null, firestoreRepo)
+    }
 
     private val authViewModel by viewModels<AuthViewModel> {
         AuthViewModelFactory(repository, application)
@@ -49,22 +62,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        try {
-            if (FirebaseApp.getApps(this).isEmpty()) {
-                FirebaseApp.initializeApp(this)
+        // Defer Firebase initialization to a non-blocking background thread
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (FirebaseApp.getApps(applicationContext).isEmpty()) {
+                    FirebaseApp.initializeApp(applicationContext)
+                }
+            } catch (e: Exception) {
+                Log.w("MainActivity", "FirebaseApp initialization skipped or failed: ${e.message}")
             }
-        } catch (e: Exception) {
-            Log.w("MainActivity", "FirebaseApp initialization skipped or failed: ${e.message}")
         }
-
-        database = AppDatabase.getInstance(applicationContext)
-        val firestoreRepo = try {
-            FirestoreRepository()
-        } catch (e: Exception) {
-            Log.w("MainActivity", "FirestoreRepository init failed: ${e.message}")
-            null
-        }
-        repository = ScanRepository(database.scanDao(), null, firestoreRepo)
 
         requestPermissions()
 
@@ -87,7 +94,11 @@ class MainActivity : ComponentActivity() {
                 Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.READ_MEDIA_AUDIO
             )
-            requestPermissions(permissions, 1001)
+            try {
+                requestPermissions(permissions, 1001)
+            } catch (e: Exception) {
+                Log.w("MainActivity", "Permission request failed: ${e.message}")
+            }
         }
     }
 }
