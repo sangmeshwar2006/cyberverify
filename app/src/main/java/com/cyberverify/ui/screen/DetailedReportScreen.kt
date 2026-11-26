@@ -112,31 +112,40 @@ fun DetailedReportScreen(
             bgColor = RiskGreenLight,
             textColor = RiskGreen,
             icon = Icons.Default.CheckCircle,
-            title = "AUTHENTIC MEDIA",
-            subtitle = "Low Risk • Authentic Signal Signature Verified"
+            title = "SAFE - Looks Genuine",
+            subtitle = "No fake or edited signs found."
         )
         RiskLevel.YELLOW -> DetailedStatusData(
             bgColor = RiskAmberLight,
             textColor = RiskAmber,
             icon = Icons.Default.Warning,
-            title = "SUSPICIOUS MEDIA",
-            subtitle = "Medium Risk • Localized Compression Anomalies Detected"
+            title = "SUSPICIOUS - Be Careful",
+            subtitle = "Some unusual edits detected."
         )
         RiskLevel.RED -> DetailedStatusData(
             bgColor = RiskRedLight,
             textColor = RiskRed,
             icon = Icons.Default.ErrorOutline,
-            title = "HIGH RISK MANIPULATION",
-            subtitle = "High Risk • Digital Generative Pattern Detected"
+            title = "FAKE / ALTERED",
+            subtitle = "Warning! Strong signs of fake or computer-made media!"
         )
         RiskLevel.GREY -> DetailedStatusData(
             bgColor = Color(0xFFF0F0F0),
             textColor = Color(0xFF616161),
             icon = Icons.AutoMirrored.Filled.HelpOutline,
-            title = "UNABLE TO DETERMINE",
-            subtitle = "Inconclusive • Signal Resolution Below Threshold"
+            title = "UNSURE",
+            subtitle = "Could not reach a clear result. Verify with trusted sources."
         )
     }
+
+    // Direct Citizen Safety Rules
+    val safetyRules = listOf(
+        "🛑 Do NOT share or forward this file on WhatsApp or social media.",
+        "🛑 Do NOT send money or trust instructions in this recording.",
+        "ℹ️ Check official news or call the person directly to confirm."
+    )
+
+    val combinedRecommendations = (report.recommendations + safetyRules).distinct()
 
     Column(
         modifier = modifier
@@ -161,7 +170,7 @@ fun DetailedReportScreen(
             Spacer(modifier = Modifier.width(4.dp))
             Column {
                 Text(
-                    text = "Detailed Forensic Report",
+                    text = "Detailed Verification Report",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = NavyBlue
@@ -182,12 +191,12 @@ fun DetailedReportScreen(
                 ReportInfoRow(label = "Uploaded Filename", value = report.fileName)
                 ReportInfoRow(label = "Media Type", value = report.mediaType.name)
                 ReportInfoRow(label = "Analysis Date / Time", value = FormatUtils.formatTimestamp(report.timestamp))
-                ReportInfoRow(label = "Analysis Status", value = "Completed & Forensically Certified")
+                ReportInfoRow(label = "Analysis Status", value = "Completed & Certified")
             }
         }
 
-        // SECTION B: OVERALL ANALYSIS RESULT
-        SectionCard(title = "SECTION B: OVERALL ANALYSIS RESULT", icon = Icons.Default.Shield) {
+        // SECTION B: OVERALL VERDICT
+        SectionCard(title = "SECTION B: OVERALL VERDICT", icon = Icons.Default.Shield) {
             Column {
                 // Classification Badge
                 Card(
@@ -233,7 +242,7 @@ fun DetailedReportScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Confidence vs Fake Probability Distinction
+                // Verification Certainty Score
                 val formattedConf = FormatUtils.formatConfidenceScore(report.confidenceScore)
                 val confRatio = (if (report.confidenceScore <= 1.0f) report.confidenceScore else report.confidenceScore / 100f).coerceIn(0f, 1f)
 
@@ -243,7 +252,7 @@ fun DetailedReportScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Algorithmic Confidence Score",
+                        text = "System Verification Certainty",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = NavyBlue
                     )
@@ -269,15 +278,15 @@ fun DetailedReportScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Note: Model confidence measures algorithmic certainty in feature pattern matching, distinct from raw fake probability score.",
+                    text = "Note: System certainty indicates how confident our scanner is in this clear result.",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        // SECTION C: ANALYSIS SUMMARY
-        SectionCard(title = "SECTION C: ANALYSIS SUMMARY", icon = Icons.Default.Analytics) {
+        // SECTION C: PLAIN LANGUAGE SUMMARY
+        SectionCard(title = "SECTION C: PLAIN LANGUAGE SUMMARY", icon = Icons.Default.Analytics) {
             Text(
                 text = report.summaryExplanation,
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
@@ -299,11 +308,11 @@ fun DetailedReportScreen(
             }
         }
 
-        // SECTION E: DETAILED FORENSIC INDICATORS
-        SectionCard(title = "SECTION E: DETAILED FORENSIC INDICATORS", icon = Icons.Default.Warning) {
+        // SECTION E: DETAILED INDICATORS
+        SectionCard(title = "SECTION E: DETAILED INDICATORS", icon = Icons.Default.Warning) {
             if (report.indicators.isEmpty()) {
                 Text(
-                    text = "No anomaly flags detected.",
+                    text = "No unusual flags detected.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -316,12 +325,12 @@ fun DetailedReportScreen(
             }
         }
 
-        // SECTION F: TECHNICAL ANALYSIS FINDINGS
-        SectionCard(title = "SECTION F: TECHNICAL ANALYSIS FINDINGS", icon = Icons.Default.Memory) {
+        // SECTION F: SIMPLE FINDINGS SUMMARY
+        SectionCard(title = "SECTION F: SIMPLE FINDINGS SUMMARY", icon = Icons.Default.Memory) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Forensic Examiner Engine: ",
+                        text = "Scanner Model: ",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = NavyBlue
                     )
@@ -334,7 +343,7 @@ fun DetailedReportScreen(
 
                 if (report.detailedFindings.isNotEmpty()) {
                     Text(
-                        text = "Technical Findings Summary:",
+                        text = "Everyday Language Findings:",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = NavyBlue
                     )
@@ -357,7 +366,7 @@ fun DetailedReportScreen(
                 if (report.metadataInfo.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Extracted Metadata & Technical Parameters:",
+                        text = "File Details:",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = NavyBlue
                     )
@@ -390,36 +399,28 @@ fun DetailedReportScreen(
             }
         }
 
-        // SECTION G: RECOMMENDED NEXT STEPS
-        SectionCard(title = "SECTION G: RECOMMENDED NEXT STEPS", icon = Icons.Default.Lightbulb) {
-            if (report.recommendations.isEmpty()) {
-                Text(
-                    text = "No special actions required.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    report.recommendations.forEach { recommendation ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Text(
-                                text = "• ",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = GovernmentBlue
-                            )
-                            Text(
-                                text = recommendation,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+        // SECTION G: 30-SECOND CITIZEN SAFETY GUIDANCE
+        SectionCard(title = "SECTION G: 30-SECOND CITIZEN SAFETY GUIDANCE", icon = Icons.Default.Lightbulb) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                combinedRecommendations.forEach { recommendation ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(
+                            text = "• ",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (recommendation.contains("Do NOT")) RiskRed else GovernmentBlue
+                        )
+                        Text(
+                            text = recommendation,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
         }
 
-        // SECTION H: IMPORTANT NOTICE & LIMITATIONS
-        SectionCard(title = "SECTION H: IMPORTANT NOTICE & LIMITATIONS", icon = Icons.Default.Info) {
+        // SECTION H: IMPORTANT NOTICE & CITIZEN GUIDANCE
+        SectionCard(title = "SECTION H: IMPORTANT NOTICE & CITIZEN GUIDANCE", icon = Icons.Default.Info) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -427,13 +428,13 @@ fun DetailedReportScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Automated Forensic Notice & Disclaimer",
+                        text = "Citizen Safety Notice",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = NavyBlue
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "This automated forensic report is generated using spatial signal analysis, spectral artifact extraction, and advanced forensic indicators. Results serve as technical guidance and should be evaluated alongside secondary physical evidence.",
+                        text = "This simple check helps you spot fake or edited media instantly. Always verify unexpected money requests, viral audio clips, or suspicious photos with official news or directly with the person by phone call.",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 16.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -593,7 +594,7 @@ private fun ImageEvidenceViewer(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Interactive Visual Alteration Inspection (Pixel Grid & Lighting Analysis):",
+            text = "Interactive Image Inspection (Pinch to Zoom):",
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = NavyBlue
         )
@@ -672,7 +673,7 @@ private fun ImageEvidenceViewer(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Visual Alteration Breakdown:\n• Pixel Grid Irregularities: Checked for latent spatial grid anomalies.\n• Compression Inconsistencies: Verified via Error Level Analysis (ELA).\n• Lighting & Shadow Mismatches: Evaluated subject vs. background illumination vectors.\n• EXIF Software Signatures: Inspected camera hardware vs. digital editing metadata.",
+            text = "Plain Language Image Breakdown:\n• Computer Edits: The faces or background look edited by a computer program.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Lighting & Shadows: Unnatural light or shadow mismatch between subject and background.\n• File Details: Inspected camera manufacturer data vs. editing software tags.",
             style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -689,7 +690,7 @@ private fun AudioEvidenceViewer(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Interactive Audio Timeline & Alteration Breakdown:",
+            text = "Interactive Audio Timeline Player:",
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = NavyBlue
         )
@@ -763,7 +764,7 @@ private fun AudioEvidenceViewer(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Audio Alteration Breakdown:\n• Synthetic Frequency Cutoffs: Checked for high-frequency bandwidth truncation.\n• Unnatural Pitch Modulation: Inspected harmonic spacing and micro-jitters.\n• Spectral Continuity Anomalies: Verified phase alignment and background ambience.\n• Audio Segment Timestamps: Specific suspicious intervals flagged below.",
+            text = "Plain Language Audio Breakdown:\n• Computer Voice: The voice sound frequency matches computer-generated or artificial speech.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Voice Pitch: Unnatural pitch modulation or robotic tone.\n• Timestamps: Flagged suspicious fake voice parts listed below.",
             style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -902,14 +903,18 @@ fun DetailedReportScreenPreview() {
                 timestamp = System.currentTimeMillis(),
                 riskLevel = RiskLevel.RED,
                 confidenceScore = 0.948f,
-                summaryExplanation = "High-confidence synthetic media detected. Forensic examination reveals spatial latent noise artifacts and missing CMOS camera sensor profile.",
-                technicalFindings = listOf("GAN Latent Spectrum anomaly detected", "Missing PRNU sensor profile"),
-                recommendations = listOf("Do not share on social media"),
-                indicators = listOf(
-                    Indicator("Frequency Domain Artifacts", "High frequency grid pattern present", true, 96.0f)
+                summaryExplanation = "FAKE / ALTERED - Warning! Strong signs of fake or computer-made media! The faces or background look edited by a computer program.",
+                technicalFindings = listOf("The faces or background look edited by a computer program.", "This file shows traces of photo/audio editing software."),
+                recommendations = listOf(
+                    "Do NOT share or forward this file on WhatsApp or social media.",
+                    "Do NOT send money or trust instructions in this recording.",
+                    "Check official news or call the person directly to confirm."
                 ),
-                modelName = "CyberVerify VisionGuard Pro v2.4",
-                metadataInfo = mapOf("Resolution" to "1920x1080", "Software" to "Midjourney v6")
+                indicators = listOf(
+                    Indicator("Computer-Edited Image", "The faces or background look edited by a computer program.", true, 96.0f)
+                ),
+                modelName = "CyberVerify SimpleGuard Scanner v2.4",
+                metadataInfo = mapOf("Resolution" to "1920x1080", "Software Tag" to "Photo Editor Export")
             ),
             onBackToSummary = {}
         )

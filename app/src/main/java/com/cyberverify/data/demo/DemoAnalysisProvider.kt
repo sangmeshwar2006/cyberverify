@@ -61,34 +61,33 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.RED,
                 confidenceScore = 0.948f,
-                summaryExplanation = "High-confidence manipulated image detected. Forensic examination reveals pixel grid irregularities, compression inconsistencies, lighting and shadow mismatches, and synthetic EXIF software signatures.",
+                summaryExplanation = "FAKE / ALTERED - Warning! Strong signs of fake or computer-made media! The faces or background look edited by a computer program, and this file shows traces of photo editing software.",
                 technicalFindings = listOf(
-                    "Pixel Grid Irregularities: High-frequency spatial lattice and latent grid anomalies inconsistent with natural optical sensor capture.",
-                    "Compression Inconsistencies: Quantization noise and Error Level Analysis (ELA) show non-uniform block compression mixing.",
-                    "Lighting & Shadow Mismatches: Directional illumination vector conflicts between subject contours and background ambient light source.",
-                    "EXIF Software Signatures: Missing physical camera sensor manufacturer tags; software metadata tag indicates digital canvas or AI generator export."
+                    "The faces or background look edited by a computer program.",
+                    "This file shows traces of photo/audio editing software.",
+                    "Unnatural light and shadow mismatches between subject and background.",
+                    "Image pattern marks indicate artificial AI generation."
                 ),
                 recommendations = listOf(
-                    "Do NOT trust or disseminate this image as authentic evidence.",
-                    "Cross-verify source provenance with official government press releases or verified news outlets.",
-                    "Report suspicious manipulated media to cybercrime.gov.in."
+                    "Do NOT share or forward this file on WhatsApp or social media.",
+                    "Do NOT send money or trust instructions in this recording or image.",
+                    "Check official news or call the person directly to confirm."
                 ),
                 indicators = listOf(
-                    Indicator("Pixel Grid Irregularities", "Spatial latent grid and frequency domain anomalies detected", true, 96.2f),
-                    Indicator("EXIF Software Signatures", "Camera hardware profile missing; digital export software signature found", true, 91.0f),
-                    Indicator("Lighting & Shadow Mismatches", "Illumination vectors inconsistent across subject and background", true, 94.5f),
-                    Indicator("Compression Inconsistencies", "Error Level Analysis reveals multi-pass block mismatch", true, 88.0f)
+                    Indicator("Computer-Edited Image", "The faces or background look edited by a computer program.", true, 96.2f),
+                    Indicator("Editing Software Traces", "This file shows traces of photo/audio editing software.", true, 91.0f),
+                    Indicator("Unnatural Lighting", "Lighting and shadows do not match naturally across the photo.", true, 94.5f),
+                    Indicator("AI Generator Pattern", "Picture details show computer-made generation marks.", true, 88.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify VisionGuard Pro v2.4 (Diffusion & Pattern Detector)",
+                modelName = "CyberVerify SimpleGuard Scanner v2.4",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Dimensions" to "2048 x 2048 px",
                     "Format" to "JPEG Image",
-                    "Color Space" to "sRGB (Uncalibrated)",
-                    "EXIF Camera Model" to "Not Present (Digital Canvas)",
-                    "Software" to "Digital Canvas / AI Generator Export"
+                    "Camera Tag" to "Not Found (Computer Export)",
+                    "Software Tag" to "Photo Editing / AI Program"
                 )
             )
             RiskLevel.YELLOW -> ScanReport(
@@ -98,33 +97,31 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.YELLOW,
                 confidenceScore = 0.734f,
-                summaryExplanation = "Potential media alteration detected. Analysis indicates localized digital retouching, minor compression inconsistencies, and editing software modification tags.",
+                summaryExplanation = "SUSPICIOUS - Be Careful. Some unusual edits detected. The image appears retouched or modified using photo editing software.",
                 technicalFindings = listOf(
-                    "Compression Inconsistencies: Localized Error Level Analysis (ELA) discrepancy detected in regional JPEG compression blocks.",
-                    "Lighting & Shadow Mismatches: Minor shadow softening around modified subject region.",
-                    "EXIF Software Signatures: File contains editing software modification timestamp.",
-                    "Pixel Grid Irregularities: Minor resampling artifacts along resized edges."
+                    "This file shows traces of photo/audio editing software.",
+                    "Some parts or edges of the image look retouched or modified.",
+                    "Image compression quality is uneven across modified areas."
                 ),
                 recommendations = listOf(
-                    "Exercise caution before relying on or sharing this image.",
-                    "Request original uncompressed raw file or direct camera export for verification."
+                    "Exercise caution before sharing or trusting this image.",
+                    "Check official news or call the person directly to confirm.",
+                    "Request original unedited photo straight from the sender's camera."
                 ),
                 indicators = listOf(
-                    Indicator("Compression Inconsistencies", "Non-uniform compression levels across image blocks", true, 76.5f),
-                    Indicator("EXIF Software Signatures", "Software modification timestamp detected in EXIF data", true, 72.0f),
-                    Indicator("Pixel Grid Irregularities", "Minor resampling detected along image boundaries", true, 61.0f),
-                    Indicator("Sensor Noise Consistency", "Sensor noise floor mostly consistent across canvas", false, 35.0f)
+                    Indicator("Editing Software Traces", "This file shows traces of photo/audio editing software.", true, 76.5f),
+                    Indicator("Unusual Edits Detected", "Some regions of the image show signs of retouching.", true, 72.0f),
+                    Indicator("Uneven Image Quality", "Image clarity varies between original and edited areas.", true, 61.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify VisionGuard Pro v2.4 (Diffusion & GAN Detector)",
+                modelName = "CyberVerify SimpleGuard Scanner v2.4",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Dimensions" to "1920 x 1080 px",
                     "Format" to "JPEG Image",
-                    "Color Space" to "sRGB",
-                    "EXIF Camera Model" to "Samsung Galaxy S23",
-                    "Software" to "Adobe Photoshop 2024"
+                    "Camera Model" to "Samsung Galaxy S23",
+                    "Software Tag" to "Photo Editor Modified"
                 )
             )
             RiskLevel.GREEN -> ScanReport(
@@ -134,33 +131,30 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.GREEN,
                 confidenceScore = 0.965f,
-                summaryExplanation = "Authentic physical photograph verified. Forensic analysis confirms genuine optical sensor noise, uniform pixel grid, consistent lighting, and valid hardware EXIF signatures.",
+                summaryExplanation = "SAFE - Looks Genuine. No fake or edited signs found. The photo structure, lighting, and camera details look natural and real.",
                 technicalFindings = listOf(
-                    "Pixel Grid Irregularities: None. Uniform CMOS sensor pixel response verified across entire canvas.",
-                    "Compression Inconsistencies: None. Consistent single-pass camera encoding detected.",
-                    "Lighting & Shadow Mismatches: None. Natural optical lighting and shadow falloff verified.",
-                    "EXIF Software Signatures: Genuine camera hardware manufacturer and optical parameters (ISO 200, f/2.0) verified."
+                    "No computer edits or AI artificial patterns found.",
+                    "Lighting and shadows look completely natural and real.",
+                    "Genuine camera settings and original file information verified."
                 ),
                 recommendations = listOf(
-                    "Media appears authentic and safe for verification records.",
-                    "Store hash digest for future tamper evidence tracking."
+                    "This file looks authentic and safe.",
+                    "Keep this report as proof of genuine media."
                 ),
                 indicators = listOf(
-                    Indicator("Pixel Grid Uniformity", "Natural CMOS sensor pixel response verified", false, 12.0f),
-                    Indicator("Lighting & Shadow Consistency", "Optical illumination matches physical environment", false, 8.5f),
-                    Indicator("EXIF Software Signatures", "Genuine camera firmware signature and timestamp verified", false, 5.0f),
-                    Indicator("Compression Consistency", "Single-pass camera encoding verified", false, 4.0f)
+                    Indicator("Natural Photo Quality", "Clean photo structure with no computer edits", false, 5.0f),
+                    Indicator("Real Lighting", "Natural light and shadows match physical environment", false, 4.0f),
+                    Indicator("Genuine Camera File", "Original camera manufacturer details present", false, 3.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify VisionGuard Pro v2.4 (Diffusion & GAN Detector)",
+                modelName = "CyberVerify SimpleGuard Scanner v2.4",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Dimensions" to "4032 x 3024 px",
                     "Format" to "JPEG Image",
-                    "Color Space" to "Display P3",
-                    "EXIF Camera Model" to "Apple iPhone 15 Pro",
-                    "Software" to "iOS 17.4 Camera App"
+                    "Camera Model" to "iPhone 15 Pro",
+                    "Software Tag" to "Original Camera App"
                 )
             )
             RiskLevel.GREY -> ScanReport(
@@ -170,29 +164,26 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.GREY,
                 confidenceScore = 0.420f,
-                summaryExplanation = "Unable to determine authenticity. Input media exhibits severe compression, low resolution, or conflicting forensic indicators preventing conclusive analysis.",
+                summaryExplanation = "UNSURE - Could not reach a clear result. The image is too small, blurry, or heavily compressed to check properly. Verify with trusted sources.",
                 technicalFindings = listOf(
-                    "Pixel Grid Irregularities: Unresolvable due to heavy pixelation and blur.",
-                    "Compression Inconsistencies: Multi-pass re-compression artifacts obscure quantization noise floor.",
-                    "Lighting & Shadow Mismatches: Ambiguous illumination due to low contrast.",
-                    "EXIF Software Signatures: Missing due to messaging app metadata stripping."
+                    "Image is too blurry or low resolution for a clear check.",
+                    "File details were removed by chat or social media apps."
                 ),
                 recommendations = listOf(
-                    "Obtain a higher-resolution or uncompressed original file for definitive verification.",
-                    "Do not rely solely on automated results for low-quality or heavily compressed media."
+                    "Check official news or call the person directly to confirm.",
+                    "Try uploading a clearer or original high-quality version of the file."
                 ),
                 indicators = listOf(
-                    Indicator("Resolution Adequacy", "Resolution below optimal forensic analysis threshold", true, 48.0f),
-                    Indicator("Compression Grid Integrity", "Multi-pass re-compression artifacts obscure noise floor", true, 45.0f)
+                    Indicator("Low Quality Image", "Blurry image makes it hard to verify fake or real status", true, 48.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify VisionGuard Pro v2.4 (Diffusion & GAN Detector)",
+                modelName = "CyberVerify SimpleGuard Scanner v2.4",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Dimensions" to "480 x 360 px",
                     "Format" to "WEBP Image",
-                    "Status" to "Inconclusive / Heavy Compression"
+                    "Status" to "Inconclusive / Blurry Image"
                 )
             )
         }
@@ -214,38 +205,36 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.RED,
                 confidenceScore = 0.952f,
-                summaryExplanation = "Voice clone / speech synthesis detected. Spectrographic analysis confirms synthetic frequency cutoffs, unnatural pitch modulation, spectral continuity anomalies, and specific flagged audio segments.",
+                summaryExplanation = "FAKE / ALTERED - Warning! Strong signs of fake or computer-made media! The voice sound frequency matches computer-generated or artificial speech, and this file shows traces of audio editing software.",
                 technicalFindings = listOf(
-                    "Synthetic Frequency Cutoffs: Sharp high-frequency rolloff and bandwidth truncation above 16kHz typical of neural text-to-speech models.",
-                    "Unnatural Pitch Modulation: Rigid harmonic alignment and lack of physiological fundamental frequency (F0) micro-jitters.",
-                    "Spectral Continuity Anomalies: Phase inconsistencies and abrupt background noise drops between phonetic transitions.",
-                    "Audio Segment Timestamps: Flagged synthesized voice segments identified at 00:03 - 00:08 and 00:14 - 00:19."
+                    "The voice sound frequency matches computer-generated or artificial speech.",
+                    "This file shows traces of photo/audio editing software.",
+                    "Unnatural voice tone and robotic speech patterns detected.",
+                    "Fake computer voice segments found at 00:03 - 00:08 and 00:14 - 00:19."
                 ),
                 recommendations = listOf(
-                    "DO NOT comply with financial or sensitive instructions received in this voice recording.",
-                    "Verify caller identity via out-of-band communication (official phone landline).",
-                    "Report voice cloning financial scams to National Cyber Crime Reporting Portal (cybercrime.gov.in)."
+                    "Do NOT send money or trust instructions in this recording.",
+                    "Do NOT share or forward this file on WhatsApp or social media.",
+                    "Check official news or call the person directly to confirm."
                 ),
                 indicators = listOf(
-                    Indicator("Synthetic Frequency Cutoffs", "Sharp bandwidth truncation above 16kHz detected", true, 97.0f),
-                    Indicator("Unnatural Pitch Modulation", "Rigid harmonic spacing and missing micro-jitters", true, 93.5f),
-                    Indicator("Spectral Continuity Anomalies", "Phase discontinuities and abrupt noise floor shifts", true, 91.2f),
-                    Indicator("Suspicious Segment Timestamps", "Multiple synthesized vocal intervals located", true, 95.0f)
+                    Indicator("Computer Voice Sound", "The voice sound frequency matches computer-generated speech.", true, 97.0f),
+                    Indicator("Editing Software Traces", "This file shows traces of photo/audio editing software.", true, 93.5f),
+                    Indicator("Unnatural Voice Pitch", "Robotic sound without natural human speech rhythm.", true, 91.2f),
+                    Indicator("Fake Voice Segments", "Computer-created voice parts found in timeline.", true, 95.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify AcousticTrace Net v3.1 (Voice Verification Detector)",
+                modelName = "CyberVerify VoiceGuard Scanner v3.1",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Duration" to "00:48",
-                    "Channels" to "1 (Mono)",
-                    "Sample Rate" to "24000 Hz",
-                    "Bitrate" to "128 kbps",
-                    "Codec" to "AAC LC"
+                    "Format" to "AAC Audio",
+                    "Voice Type" to "Artificial Speech Match"
                 ),
                 suspiciousSegments = listOf(
-                    SuspiciousSegment(3200L, 8500L, "Synthetic Voice Segment (00:03 - 00:08)", RiskLevel.RED),
-                    SuspiciousSegment(14200L, 19800L, "Pitch Modulation Anomaly (00:14 - 00:19)", RiskLevel.RED)
+                    SuspiciousSegment(3200L, 8500L, "Fake Computer Voice (00:03 - 00:08)", RiskLevel.RED),
+                    SuspiciousSegment(14200L, 19800L, "Unnatural Voice Pitch Jump (00:14 - 00:19)", RiskLevel.RED)
                 )
             )
             RiskLevel.YELLOW -> ScanReport(
@@ -255,35 +244,31 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.YELLOW,
                 confidenceScore = 0.710f,
-                summaryExplanation = "Audio editing / splicing suspected. Spectrographic analysis reveals localized spectral continuity anomalies and splice boundary phase shifts.",
+                summaryExplanation = "SUSPICIOUS - Be Careful. Some unusual edits detected. This voice recording shows signs of audio editing software or spliced speech.",
                 technicalFindings = listOf(
-                    "Synthetic Frequency Cutoffs: Minor high-frequency attenuation at splice joints.",
-                    "Unnatural Pitch Modulation: Normal vocal tract with isolated unnatural pitch jump at transition point.",
-                    "Spectral Continuity Anomalies: Sudden background room ambience drop at 00:12.",
-                    "Audio Segment Timestamps: Possible edit cut located at 00:12 - 00:15."
+                    "This file shows traces of photo/audio editing software.",
+                    "Audio edit cut or spliced speech detected around 00:12.",
+                    "Sudden drop in background room sound during conversation."
                 ),
                 recommendations = listOf(
-                    "Re-verify context of recording with original source speaker.",
-                    "Check for missing audio cuts or unexpected pauses in dialogue."
+                    "Do NOT send money or trust instructions in this recording.",
+                    "Check official news or call the person directly to confirm."
                 ),
                 indicators = listOf(
-                    Indicator("Spectral Continuity Anomalies", "Phase shift and background drop detected at transition", true, 74.0f),
-                    Indicator("Audio Segment Timestamps", "Edit boundary located at 00:12 - 00:15", true, 68.0f),
-                    Indicator("Vocal Acoustics", "Vocal tract length and formant resonance appear human", false, 28.0f)
+                    Indicator("Audio Cut / Joint Detected", "Background sound changes abruptly at 00:12", true, 74.0f),
+                    Indicator("Editing Software Traces", "This file shows traces of photo/audio editing software.", true, 68.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify AcousticTrace Net v3.1 (Voice Verification Detector)",
+                modelName = "CyberVerify VoiceGuard Scanner v3.1",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Duration" to "01:15",
-                    "Channels" to "2 (Stereo)",
-                    "Sample Rate" to "44100 Hz",
-                    "Bitrate" to "256 kbps",
-                    "Codec" to "MP3"
+                    "Format" to "MP3 Audio",
+                    "Status" to "Audio Edit Cut Flagged"
                 ),
                 suspiciousSegments = listOf(
-                    SuspiciousSegment(12000L, 15500L, "Edit Cut / Ambient Shift (00:12 - 00:15)", RiskLevel.YELLOW)
+                    SuspiciousSegment(12000L, 15500L, "Audio Edit Cut (00:12 - 00:15)", RiskLevel.YELLOW)
                 )
             )
             RiskLevel.GREEN -> ScanReport(
@@ -293,32 +278,28 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.GREEN,
                 confidenceScore = 0.971f,
-                summaryExplanation = "Authentic human acoustic voice verified. Spectrogram exhibits continuous spectral continuity, natural pitch micro-modulation, full frequency bandwidth, and genuine vocal micro-tremors.",
+                summaryExplanation = "SAFE - Looks Genuine. No fake or edited signs found. Real human voice tone, natural speech rhythm, and continuous background sound confirmed.",
                 technicalFindings = listOf(
-                    "Synthetic Frequency Cutoffs: None. Full natural frequency spectrum up to 24kHz verified.",
-                    "Unnatural Pitch Modulation: None. Natural fundamental frequency (F0) micro-jitters and glottal pulses present.",
-                    "Spectral Continuity Anomalies: None. Unbroken ambient room acoustics throughout recording.",
-                    "Audio Segment Timestamps: Continuous authentic speech across entire recording duration (00:00 - 02:10)."
+                    "Real human voice tone and natural speech rhythm verified.",
+                    "No computer-generated speech or artificial voice cuts found.",
+                    "Continuous natural background room sound throughout recording."
                 ),
                 recommendations = listOf(
-                    "Audio recording verified authentic.",
-                    "Safe for verification and administrative archives."
+                    "Voice recording looks genuine and real.",
+                    "Call person directly if recording requests urgent favors."
                 ),
                 indicators = listOf(
-                    Indicator("Unnatural Pitch Modulation", "Natural pitch micro-jitters and glottal pulses present", false, 6.0f),
-                    Indicator("Spectral Continuity Anomalies", "Continuous ambient acoustics and phase alignment", false, 4.0f),
-                    Indicator("Synthetic Frequency Cutoffs", "Full natural frequency bandwidth verified", false, 3.0f)
+                    Indicator("Real Human Voice", "Natural human speech rhythm and tone verified", false, 5.0f),
+                    Indicator("Clean Audio Timeline", "No voice cuts or artificial edits detected", false, 4.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify AcousticTrace Net v3.1 (Voice Verification Detector)",
+                modelName = "CyberVerify VoiceGuard Scanner v3.1",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Duration" to "02:10",
-                    "Channels" to "1 (Mono)",
-                    "Sample Rate" to "48000 Hz",
-                    "Bitrate" to "320 kbps",
-                    "Codec" to "PCM WAV"
+                    "Format" to "WAV Audio",
+                    "Status" to "Authentic Human Voice"
                 )
             )
             RiskLevel.GREY -> ScanReport(
@@ -328,29 +309,26 @@ object DemoAnalysisProvider {
                 timestamp = timestamp,
                 riskLevel = RiskLevel.GREY,
                 confidenceScore = 0.380f,
-                summaryExplanation = "Unable to determine voice authenticity. Extreme background noise, low audio sampling rate, or heavy GSM telephony compression prevents conclusive spectral analysis.",
+                summaryExplanation = "UNSURE - Could not reach a clear result. Heavy background noise or low phone call quality prevents a clear voice check. Verify with trusted sources.",
                 technicalFindings = listOf(
-                    "Synthetic Frequency Cutoffs: Telephony bandwidth (8kHz) truncates high frequencies.",
-                    "Unnatural Pitch Modulation: Unresolvable due to high noise floor.",
-                    "Spectral Continuity Anomalies: Masked by cellular transmission compression.",
-                    "Audio Segment Timestamps: Inconclusive across entire duration."
+                    "High background noise or low call quality hides voice details.",
+                    "Cannot reach a clear conclusion due to noise level."
                 ),
                 recommendations = listOf(
-                    "Provide a clean, uncompressed microphone recording for full spectral evaluation.",
-                    "Avoid using cellular phone call recordings if high-precision voice verification is required."
+                    "Check official news or call the person directly to confirm.",
+                    "Try testing a clearer recording without phone line noise."
                 ),
                 indicators = listOf(
-                    Indicator("Acoustic Bandwidth Floor", "Audio sample rate insufficient for deep vocal analysis", true, 42.0f)
+                    Indicator("Low Audio Quality", "Heavy noise hides speech sound details", true, 42.0f)
                 ),
                 heatmapUri = mediaUri,
                 mediaUri = mediaUri,
-                modelName = "CyberVerify AcousticTrace Net v3.1 (Voice Verification Detector)",
+                modelName = "CyberVerify VoiceGuard Scanner v3.1",
                 metadataInfo = mapOf(
                     "File Name" to fileName,
                     "Duration" to "00:22",
-                    "Channels" to "1 (Mono)",
-                    "Sample Rate" to "8000 Hz (GSM Telephony)",
-                    "Status" to "Inconclusive / Low Bandwidth"
+                    "Format" to "GSM Telephony",
+                    "Status" to "Inconclusive / High Noise"
                 )
             )
         }

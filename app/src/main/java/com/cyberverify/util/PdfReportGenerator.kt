@@ -80,8 +80,8 @@ object PdfReportGenerator {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "CyberVerify Digital Forensic Report [${file.name}]")
-            putExtra(Intent.EXTRA_TEXT, "Attached is the CyberVerify official digital media forensic verification report.")
+            putExtra(Intent.EXTRA_SUBJECT, "CyberVerify Media Verification Report [${file.name}]")
+            putExtra(Intent.EXTRA_TEXT, "Attached is the CyberVerify official digital media verification report.")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -123,14 +123,14 @@ object PdfReportGenerator {
             isFakeBoldText = true
             isAntiAlias = true
         }
-        canvas.drawText("CYBERVERIFY DIGITAL FORENSIC REPORT", 80f, 42f, titlePaint)
+        canvas.drawText("CYBERVERIFY MEDIA VERIFICATION REPORT", 80f, 42f, titlePaint)
 
         val subtitlePaint = TextPaint().apply {
             color = Color.parseColor("#E0E6ED")
             textSize = 8.5f
             isAntiAlias = true
         }
-        canvas.drawText("GOVERNMENT OF INDIA DIGITAL MEDIA VERIFICATION PORTAL", 80f, 58f, subtitlePaint)
+        canvas.drawText("CITIZEN MEDIA SAFETY & VERIFICATION PORTAL", 80f, 58f, subtitlePaint)
 
         val metaPaint = TextPaint().apply {
             color = Color.WHITE
@@ -186,10 +186,10 @@ object PdfReportGenerator {
 
         val margin = 35f
         val (bgColorHex, textColorHex, badgeLabel) = when (report.riskLevel) {
-            RiskLevel.GREEN -> Triple("#E8F5E9", "#2E7D32", "AUTHENTIC MEDIA (LOW RISK)")
-            RiskLevel.YELLOW -> Triple("#FFF3E0", "#ED6C02", "SUSPICIOUS MEDIA (MEDIUM RISK)")
-            RiskLevel.RED -> Triple("#FFEBEE", "#D32F2F", "HIGH RISK DIGITAL MANIPULATION (FAKE)")
-            RiskLevel.GREY -> Triple("#F5F5F5", "#757575", "UNABLE TO DETERMINE (INCONCLUSIVE)")
+            RiskLevel.GREEN -> Triple("#E8F5E9", "#2E7D32", "SAFE - LOOKS GENUINE (No fake signs)")
+            RiskLevel.YELLOW -> Triple("#FFF3E0", "#ED6C02", "SUSPICIOUS - BE CAREFUL (Unusual edits)")
+            RiskLevel.RED -> Triple("#FFEBEE", "#D32F2F", "FAKE / ALTERED (Warning! Computer-made)")
+            RiskLevel.GREY -> Triple("#F5F5F5", "#757575", "UNSURE (Could not reach clear result)")
         }
 
         val badgeBgPaint = Paint().apply {
@@ -221,7 +221,7 @@ object PdfReportGenerator {
             isAntiAlias = true
         }
         val formattedConf = FormatUtils.formatConfidenceScore(report.confidenceScore)
-        canvas.drawText("CONFIDENCE SCORE: $formattedConf", margin + 300f, y + 16f, confLabelPaint)
+        canvas.drawText("SYSTEM CERTAINTY: $formattedConf", margin + 300f, y + 16f, confLabelPaint)
 
         val barBgPaint = Paint().apply {
             color = Color.parseColor("#E0E6ED")
@@ -246,7 +246,7 @@ object PdfReportGenerator {
 
     private fun drawAnalysisSummary(canvas: Canvas, report: ScanReport, startY: Float): Float {
         var y = startY
-        y = drawSectionHeader(canvas, "3. ANALYSIS SUMMARY", y)
+        y = drawSectionHeader(canvas, "3. PLAIN LANGUAGE SUMMARY", y)
 
         val textPaint = TextPaint().apply {
             color = Color.parseColor("#0F172A")
@@ -293,9 +293,9 @@ object PdfReportGenerator {
         val boxWidth = PAGE_WIDTH - (margin * 2)
 
         val changesText = if (report.mediaType == MediaType.IMAGE) {
-            "Visual Alteration Breakdown:\n• Pixel Grid Irregularities: Examined spatial lattice and frequency domain artifacts.\n• Compression Inconsistencies: Verified regional quantization via Error Level Analysis (ELA).\n• Lighting & Shadow Mismatches: Evaluated subject vs. background illumination vectors.\n• EXIF Software Signatures: Inspected camera hardware tags vs. digital editing metadata."
+            "Plain Language Image Findings:\n• Computer Edits: The faces or background look edited by a computer program.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Lighting & Shadows: Unnatural light and shadow mismatches across the photo.\n• Artificial Patterns: Picture details show marks left by AI generators."
         } else {
-            "Audio Alteration Breakdown:\n• Synthetic Frequency Cutoffs: Checked high-frequency bandwidth truncation above 16kHz.\n• Unnatural Pitch Modulation: Inspected harmonic spacing and fundamental frequency micro-jitters.\n• Spectral Continuity Anomalies: Verified phase alignment and background room ambience.\n• Audio Segment Timestamps: Flagged suspicious synthesized intervals and edit boundaries."
+            "Plain Language Audio Findings:\n• Computer Voice: The voice sound frequency matches computer-generated speech.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Unnatural Voice Pitch: Robotic sound tone without natural human speech rhythm.\n• Fake Segments: Computer voice parts found between 00:03 - 00:08 and 00:14 - 00:19."
         }
 
         val textH = measureTextHeight(changesText, boxWidth.toInt() - 20, textPaint)
@@ -322,7 +322,7 @@ object PdfReportGenerator {
 
     private fun drawTechnicalFindings(canvas: Canvas, report: ScanReport, startY: Float): Float {
         var y = startY
-        y = drawSectionHeader(canvas, "5. TECHNICAL FINDINGS & INDICATORS", y)
+        y = drawSectionHeader(canvas, "5. SIMPLE FINDINGS & INDICATORS", y)
 
         val bulletPaint = Paint().apply {
             color = Color.parseColor("#1769AA")
@@ -341,7 +341,7 @@ object PdfReportGenerator {
         val items = if (report.detailedFindings.isNotEmpty()) {
             report.detailedFindings
         } else {
-            report.indicators.map { "${it.name}: ${it.description} (Score: ${FormatUtils.formatConfidenceScore(it.score)})" }
+            report.indicators.map { "${it.name}: ${it.description}" }
         }
 
         for (item in items) {
@@ -358,10 +358,10 @@ object PdfReportGenerator {
         var y = startY
         if (y > PAGE_HEIGHT - 160f) return y
 
-        y = drawSectionHeader(canvas, "6. RECOMMENDED NEXT STEPS", y)
+        y = drawSectionHeader(canvas, "6. 30-SECOND CITIZEN SAFETY GUIDANCE", y)
 
         val bulletPaint = Paint().apply {
-            color = Color.parseColor("#ED6C02")
+            color = Color.parseColor("#D32F2F")
             style = Paint.Style.FILL
             isAntiAlias = true
         }
@@ -374,7 +374,15 @@ object PdfReportGenerator {
         val margin = 35f
         val textWidth = (PAGE_WIDTH - margin * 2 - 15f).toInt()
 
-        for (rec in report.recommendations) {
+        val safetyRules = listOf(
+            "Do NOT share or forward this file on WhatsApp or social media.",
+            "Do NOT send money or trust instructions in this recording.",
+            "Check official news or call the person directly to confirm."
+        )
+
+        val combinedRecs = (report.recommendations + safetyRules).distinct()
+
+        for (rec in combinedRecs) {
             canvas.drawCircle(margin + 4f, y + 5f, 2.5f, bulletPaint)
             val h = drawWrappedText(canvas, rec, margin + 14f, y, textWidth, textPaint)
             y += h + 5f
@@ -389,7 +397,7 @@ object PdfReportGenerator {
         if (y > PAGE_HEIGHT - 110f) return y
 
         val margin = 35f
-        val noticeText = "IMPORTANT NOTICE & LIMITATIONS: This automated forensic report is generated using spatial signal analysis, spectral artifact extraction, and advanced forensic indicators. Results serve as technical guidance and should be evaluated alongside secondary evidence."
+        val noticeText = "CITIZEN SAFETY NOTICE: This automated report provides simple verification of media authenticity. Always verify unexpected money requests or viral videos with official news or directly by phone call."
 
         val bgPaint = Paint().apply {
             color = Color.parseColor("#F4F6F9")
@@ -436,7 +444,7 @@ object PdfReportGenerator {
             isAntiAlias = true
         }
         val hashStr = "DIGITAL HASH: SHA256-${report.id.hashCode().toString(16).uppercase()}"
-        canvas.drawText("VERIFIED REPORT: CYBERVERIFY FORENSIC ENGINE", 35f, y + 16f, sealPaint)
+        canvas.drawText("VERIFIED REPORT: CYBERVERIFY ENGINE", 35f, y + 16f, sealPaint)
 
         val textPaint = TextPaint().apply {
             color = Color.parseColor("#64748B")
@@ -447,7 +455,7 @@ object PdfReportGenerator {
 
         val formattedDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'IST'", Locale.US).format(Date(report.timestamp))
         canvas.drawText("CERTIFIED DATE: $formattedDate", 370f, y + 16f, textPaint)
-        canvas.drawText("SIGNATURE: CyberVerify Automated Engine v1.0", 370f, y + 28f, sealPaint)
+        canvas.drawText("SIGNATURE: CyberVerify Engine v1.0", 370f, y + 28f, sealPaint)
     }
 
     private fun drawSectionHeader(canvas: Canvas, title: String, y: Float): Float {

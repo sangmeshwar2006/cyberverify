@@ -77,56 +77,82 @@ fun QuickSummaryScreen(
             bgColor = RiskGreenLight,
             textColor = RiskGreen,
             icon = Icons.Default.CheckCircle,
-            title = "AUTHENTIC MEDIA",
-            subtitle = "No strong warning signs detected."
+            title = "SAFE - Looks Genuine",
+            subtitle = "No fake or edited signs found."
         )
         RiskLevel.YELLOW -> StatusUIData(
             bgColor = RiskAmberLight,
             textColor = RiskAmber,
             icon = Icons.Default.Warning,
-            title = "SUSPICIOUS MEDIA",
-            subtitle = "Some suspicious characteristics found."
+            title = "SUSPICIOUS - Be Careful",
+            subtitle = "Some unusual edits detected."
         )
         RiskLevel.RED -> StatusUIData(
             bgColor = RiskRedLight,
             textColor = RiskRed,
             icon = Icons.Default.ErrorOutline,
-            title = "HIGH RISK MANIPULATION",
-            subtitle = "Strong warning signs detected."
+            title = "FAKE / ALTERED",
+            subtitle = "Warning! Strong signs of fake or computer-made media!"
         )
         RiskLevel.GREY -> StatusUIData(
             bgColor = Color(0xFFF0F0F0),
             textColor = Color(0xFF616161),
             icon = Icons.AutoMirrored.Filled.HelpOutline,
-            title = "UNABLE TO DETERMINE",
-            subtitle = "Inconclusive analysis result."
+            title = "UNSURE",
+            subtitle = "Could not reach a clear result. Verify with trusted sources."
         )
     }
 
     val analysisStatusText = when (report.riskLevel) {
-        RiskLevel.GREEN -> "The uploaded file appears authentic. Forensic checks confirm natural sensor signatures and normal signal continuity."
-        RiskLevel.YELLOW -> "Minor alterations or compression inconsistencies were detected. Exercise normal caution before relying on this file."
-        RiskLevel.RED -> "Strong evidence of digital manipulation or synthetic generation was detected. Do not treat this file as authentic evidence."
-        RiskLevel.GREY -> "The analysis was inconclusive due to heavy file compression, low resolution, or missing metadata."
+        RiskLevel.GREEN -> "SAFE - Looks Genuine. No fake or edited signs found. The photo or voice recording matches natural camera or voice features."
+        RiskLevel.YELLOW -> "SUSPICIOUS - Be Careful. Some unusual edits detected. This file shows traces of photo/audio editing software."
+        RiskLevel.RED -> "FAKE / ALTERED - Warning! Strong signs of fake or computer-made media! The faces or voice look generated or modified by a computer program."
+        RiskLevel.GREY -> "UNSURE - Could not reach a clear result. The file is too blurry, low quality, or noisy to be certain. Verify with trusted sources."
     }
 
     val keyChangesText = if (report.mediaType == MediaType.IMAGE) {
         when (report.riskLevel) {
-            RiskLevel.RED -> "• Pixel Grid Irregularities: Spatial lattice and latent frequency anomalies detected.\n• Compression Inconsistencies: Error Level Analysis shows non-uniform block compression.\n• Lighting & Shadow Mismatches: Directional illumination conflicts between subject and background.\n• EXIF Software Signatures: Camera hardware profile missing; digital editing software export tag found."
-            RiskLevel.YELLOW -> "• Pixel Grid Irregularities: Minor resampling artifacts along edges.\n• Compression Inconsistencies: Regional JPEG quantization mismatch.\n• Lighting & Shadow Mismatches: Slight shadow softening around subject.\n• EXIF Software Signatures: Editing software modification timestamp present."
-            RiskLevel.GREEN -> "• Pixel Grid Irregularities: None. Uniform CMOS sensor response verified.\n• Compression Inconsistencies: None. Clean single-pass camera encoding.\n• Lighting & Shadow Mismatches: None. Natural optical lighting verified.\n• EXIF Software Signatures: Genuine camera hardware manufacturer tags verified."
-            RiskLevel.GREY -> "• Insufficient spatial resolution and heavy re-compression prevent detailed optical inspection."
+            RiskLevel.RED -> "• Computer Edits: The faces or background look edited by a computer program.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Lighting & Shadows: Light and shadow directions do not match naturally across the image.\n• Artificial Patterns: Picture details show marks left by AI generators."
+            RiskLevel.YELLOW -> "• Editing Software: This file shows traces of photo/audio editing software.\n• Retouched Parts: Some parts or edges of the image look retouched or modified.\n• Uneven Quality: Image clarity varies between original and edited areas."
+            RiskLevel.GREEN -> "• Computer Edits: None found. Natural photo structure verified.\n• Editing Software: None detected. Clean original image.\n• Lighting & Shadows: Fully natural and consistent across the picture.\n• File Details: Genuine camera file information verified."
+            RiskLevel.GREY -> "• Image quality is too low or blurry to inspect fine details clearly."
         }
     } else {
         when (report.riskLevel) {
-            RiskLevel.RED -> "• Synthetic Frequency Cutoffs: Bandwidth truncation above 16kHz typical of voice models.\n• Unnatural Pitch Modulation: Rigid harmonic spacing and missing micro-jitters.\n• Spectral Continuity Anomalies: Phase discontinuities and background noise drops.\n• Audio Segment Timestamps: Suspicious synthesized intervals identified at 00:03 - 00:08 and 00:14 - 00:19."
-            RiskLevel.YELLOW -> "• Synthetic Frequency Cutoffs: Minor high-frequency attenuation at splice points.\n• Unnatural Pitch Modulation: Isolated pitch jump at transition point.\n• Spectral Continuity Anomalies: Sudden background room ambience drop at 00:12.\n• Audio Segment Timestamps: Edit boundary located at 00:12 - 00:15."
-            RiskLevel.GREEN -> "• Synthetic Frequency Cutoffs: None. Full natural frequency spectrum up to 24kHz.\n• Unnatural Pitch Modulation: Natural fundamental frequency micro-jitters present.\n• Spectral Continuity Anomalies: Unbroken ambient room acoustics.\n• Audio Segment Timestamps: Continuous authentic speech across entire recording (00:00 - 02:10)."
-            RiskLevel.GREY -> "• Telephony bandwidth compression and background noise mask acoustic spectral features."
+            RiskLevel.RED -> "• Computer Voice: The voice sound frequency matches computer-generated or artificial speech.\n• Editing Software: This file shows traces of photo/audio editing software.\n• Unnatural Voice Pitch: Robotic sound tone without natural human speech rhythm.\n• Fake Voice Segments: Computer voice parts found between 00:03 - 00:08 and 00:14 - 00:19."
+            RiskLevel.YELLOW -> "• Editing Software: This file shows traces of photo/audio editing software.\n• Audio Cut Found: Sudden change in background room sound detected around 00:12.\n• Spliced Speech: Possible cut or joint point in recording."
+            RiskLevel.GREEN -> "• Computer Voice: None. Real human voice pitch and tone verified.\n• Editing Software: None detected. Clean audio recording.\n• Background Sound: Continuous natural background room sound throughout."
+            RiskLevel.GREY -> "• Phone call noise or low audio quality prevents clear speech inspection."
         }
     }
 
-    val recommendationsText = report.recommendations.joinToString("\n") { "• $it" }
+    // Direct 30-Second Citizen Safety Rules
+    val safetyGuidance = when (report.riskLevel) {
+        RiskLevel.RED -> listOf(
+            "🛑 Do NOT share or forward this file on WhatsApp or social media.",
+            "🛑 Do NOT send money or trust instructions in this recording.",
+            "ℹ️ Check official news or call the person directly to confirm."
+        )
+        RiskLevel.YELLOW -> listOf(
+            "🛑 Do NOT share or forward this file on WhatsApp or social media.",
+            "🛑 Do NOT send money or trust instructions in this recording.",
+            "ℹ️ Check official news or call the person directly to confirm."
+        )
+        RiskLevel.GREEN -> listOf(
+            "ℹ️ Media appears genuine and safe for normal use.",
+            "🛑 Still verify with trusted sources if asked for urgent money or passwords.",
+            "ℹ️ Check official news or call the person directly to confirm."
+        )
+        RiskLevel.GREY -> listOf(
+            "ℹ️ Check official news or call the person directly to confirm.",
+            "🛑 Do NOT send money or trust instructions in this recording.",
+            "🛑 Do NOT share or forward this file on WhatsApp or social media."
+        )
+    }
+
+    val recommendationsText = (report.recommendations + safetyGuidance)
+        .distinct()
+        .joinToString("\n") { "• $it" }
 
     Column(
         modifier = modifier
@@ -147,7 +173,7 @@ fun QuickSummaryScreen(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Here is a clear summary of our forensic findings.",
+                text = "Simple, easy-to-understand media verification result.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -217,11 +243,11 @@ fun QuickSummaryScreen(
             icon = Icons.Default.Analytics
         )
 
-        // Section 3: Recommended Next Steps
+        // Section 3: 30-Second Citizen Safety Guidance & Steps
         SummarySectionCard(
-            title = "Recommended Next Steps",
+            title = "Citizen Safety Guidance",
             content = recommendationsText,
-            accentColor = if (report.riskLevel == RiskLevel.RED || report.riskLevel == RiskLevel.YELLOW) RiskAmber else GovernmentBlue,
+            accentColor = if (report.riskLevel == RiskLevel.RED || report.riskLevel == RiskLevel.YELLOW) RiskRed else GovernmentBlue,
             icon = Icons.Default.Lightbulb
         )
 
@@ -386,9 +412,13 @@ fun QuickSummaryScreenPreview() {
                 timestamp = System.currentTimeMillis(),
                 riskLevel = RiskLevel.RED,
                 confidenceScore = 0.948f,
-                summaryExplanation = "High-confidence synthetic media detected. Forensic examination reveals spatial latent noise artifacts and missing CMOS camera sensor profile.",
-                technicalFindings = listOf("GAN Latent Spectrum", "Missing PRNU"),
-                recommendations = listOf("Do not share on social media"),
+                summaryExplanation = "FAKE / ALTERED - Warning! Strong signs of fake or computer-made media! The faces or background look edited by a computer program.",
+                technicalFindings = listOf("The faces or background look edited by a computer program.", "This file shows traces of photo/audio editing software."),
+                recommendations = listOf(
+                    "Do NOT share or forward this file on WhatsApp or social media.",
+                    "Do NOT send money or trust instructions in this recording.",
+                    "Check official news or call the person directly to confirm."
+                ),
                 indicators = emptyList()
             ),
             onViewDetailedReport = {},
